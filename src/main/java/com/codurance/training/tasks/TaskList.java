@@ -31,6 +31,7 @@ public final class TaskList {
         this.out = out;
     }
 
+    // Lee comandos hasta que se escribe quit
     public void run() {
         while (true) {
             out.print("> ");
@@ -48,6 +49,7 @@ public final class TaskList {
         }
     }
 
+    // Decide que hacer segun el comando
     private void execute(String commandLine) {
         String[] commandRest = commandLine.split(" ", 2);
         String command = commandRest[0];
@@ -73,6 +75,7 @@ public final class TaskList {
         }
     }
 
+    // Muestra los proyectos con sus tareas
     private void show() {
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
             out.println(project.getKey());
@@ -83,6 +86,7 @@ public final class TaskList {
         }
     }
 
+    // Distingue entre anadir proyecto o tarea
     private void add(String commandLine) {
         String[] subcommandRest = commandLine.split(" ", 2);
         String subcommand = subcommandRest[0];
@@ -94,10 +98,12 @@ public final class TaskList {
         }
     }
 
+    // Crea un proyecto vacio
     private void addProject(String name) {
         tasks.put(name, new ArrayList<Task>());
     }
 
+    // Anade una tarea a un proyecto existente
     private void addTask(String project, String description) {
         List<Task> projectTasks = tasks.get(project);
         if (projectTasks == null) {
@@ -108,14 +114,17 @@ public final class TaskList {
         projectTasks.add(new Task(nextId(), description, false));
     }
 
+    // Marca una tarea como hecha
     private void check(String idString) {
         setDone(idString, true);
     }
 
+    // Marca una tarea como pendiente
     private void uncheck(String idString) {
         setDone(idString, false);
     }
 
+    // Busca la tarea por ID y cambia su estado
     private void setDone(String idString, boolean done) {
         int id = Integer.parseInt(idString);
         for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
@@ -130,6 +139,7 @@ public final class TaskList {
         out.println();
     }
 
+    // Muestra la lista de comandos
     private void help() {
         out.println("Commands:");
         out.println("  show");
@@ -140,11 +150,13 @@ public final class TaskList {
         out.println();
     }
 
+    // Avisa de un comando desconocido
     private void error(String command) {
         out.printf("I don't know what the command \"%s\" is.", command);
         out.println();
     }
 
+    // Devuelve el siguiente ID
     private long nextId() {
         return ++lastId;
     }

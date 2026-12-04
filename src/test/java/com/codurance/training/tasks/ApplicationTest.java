@@ -1,13 +1,9 @@
 package com.codurance.training.tasks;
 
 import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.io.PrintWriter;
-import org.junit.After;
-import org.junit.Before;
+import java.io.StringReader;
+import java.io.StringWriter;
 import org.junit.Test;
 
 import static java.lang.System.lineSeparator;
@@ -15,4 +11,98 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 public final class ApplicationTest {
+    private static final String PROMPT = "> ";
+
+    // Comprueba que help muestra la lista de comandos
+    @Test
+    public void helpMuestraLosComandos() {
+        String salida = ejecutar("help");
+
+        assertThat(salida, is(PROMPT + lineas(
+                "Commands:",
+                "  show",
+                "  add project <project name>",
+                "  add task <project name> <task description>",
+                "  check <task ID>",
+                "  uncheck <task ID>",
+                "") + PROMPT));
+    }
+
+    // Comprueba que show lista los proyectos y sus tareas con ID secuencial
+    @Test
+    public void showListaProyectosYTareas() {
+        String salida = ejecutar(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "show");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + lineas(
+                "secrets",
+                "    [ ] 1: Eat more donuts.",
+                "    [ ] 2: Destroy all humans.",
+                "") + PROMPT));
+    }
+
+    // Comprueba que check y uncheck cambian el estado de una tarea
+    @Test
+    public void checkYUncheckCambianElEstado() {
+        String salida = ejecutar(
+                "add project training",
+                "add task training SOLID",
+                "add task training TDD",
+                "check 1",
+                "check 2",
+                "uncheck 2",
+                "show");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + lineas(
+                "training",
+                "    [x] 1: SOLID",
+                "    [ ] 2: TDD",
+                "") + PROMPT));
+    }
+
+    // Comprueba el mensaje al crear una tarea en un proyecto inexistente
+    @Test
+    public void avisaSiElProyectoNoExiste() {
+        String salida = ejecutar("add task nada Probar");
+
+        assertThat(salida, is(PROMPT + lineas("Could not find a project with the name \"nada\".") + PROMPT));
+    }
+
+    // Comprueba el mensaje al marcar una tarea inexistente
+    @Test
+    public void avisaSiLaTareaNoExiste() {
+        String salida = ejecutar("check 9");
+
+        assertThat(salida, is(PROMPT + lineas("Could not find a task with an ID of 9.") + PROMPT));
+    }
+
+    // Comprueba el mensaje ante un comando desconocido
+    @Test
+    public void avisaSiElComandoNoExiste() {
+        String salida = ejecutar("bailar");
+
+        assertThat(salida, is(PROMPT + lineas("I don't know what the command \"bailar\" is.") + PROMPT));
+    }
+
+    // Ejecuta la aplicacion con los comandos dados y devuelve lo que imprime
+    private String ejecutar(String... comandos) {
+        String entrada = lineas(comandos) + lineas("quit");
+        StringWriter salida = new StringWriter();
+
+        new TaskList(new BufferedReader(new StringReader(entrada)), new PrintWriter(salida)).run();
+
+        return salida.toString();
+    }
+
+    // Une los textos poniendo un salto de linea despues de cada uno
+    private String lineas(String... textos) {
+        StringBuilder resultado = new StringBuilder();
+        for (String texto : textos) {
+            resultado.append(texto).append(lineSeparator());
+        }
+        return resultado.toString();
+    }
 }
