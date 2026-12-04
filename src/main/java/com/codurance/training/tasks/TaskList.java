@@ -18,13 +18,17 @@ public final class TaskList {
 
     private long lastId = 0;
 
+    // Arranca la aplicacion usando la consola real
     public static void main(String[] args) throws Exception {
-        new TaskList().run();
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter out = new PrintWriter(System.out);
+        new TaskList(in, out).run();
     }
 
-    public TaskList() {
-        this.in = new BufferedReader(new InputStreamReader(System.in));
-        this.out = new PrintWriter(System.out);
+    // Crea la aplicacion con la entrada y salida que se le pasen
+    public TaskList(BufferedReader in, PrintWriter out) {
+        this.in = in;
+        this.out = out;
     }
 
     public void run() {
