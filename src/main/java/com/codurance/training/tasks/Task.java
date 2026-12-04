@@ -1,29 +1,33 @@
 package com.codurance.training.tasks;
 
 public final class Task {
-    private final long id;
-    private final String description;
+    private final TaskId id;
+    private final TaskDescription description;
     private boolean done;
 
-    public Task(long id, String description, boolean done) {
+    // Crea una tarea pendiente
+    public Task(TaskId id, TaskDescription description) {
         this.id = id;
         this.description = description;
-        this.done = done;
     }
 
-    public long getId() {
-        return id;
+    // Indica si la tarea tiene ese ID
+    public boolean hasId(TaskId other) {
+        return id.equals(other);
     }
 
-    public String getDescription() {
-        return description;
+    // Marca la tarea como hecha
+    public void check() {
+        done = true;
     }
 
-    public boolean isDone() {
-        return done;
+    // Marca la tarea como pendiente
+    public void uncheck() {
+        done = false;
     }
 
-    public void setDone(boolean done) {
-        this.done = done;
+    // Devuelve una copia de los datos para mostrarlos
+    public TaskRecord toRecord() {
+        return new TaskRecord(id.toString(), description.toString(), done);
     }
 }

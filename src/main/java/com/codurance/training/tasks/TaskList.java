@@ -4,19 +4,14 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 
 public final class TaskList {
     private static final String QUIT = "quit";
 
-    private final Map<String, List<Task>> tasks = new LinkedHashMap<>();
+    private final Projects projects = new Projects();
     private final BufferedReader in;
     private final PrintWriter out;
-
-    private long lastId = 0;
 
     // Arranca la aplicacion usando la consola real
     public static void main(String[] args) throws Exception {
@@ -77,13 +72,7 @@ public final class TaskList {
 
     // Muestra los proyectos con sus tareas
     private void show() {
-        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
-            out.println(project.getKey());
-            for (Task task : project.getValue()) {
-                out.printf("    [%c] %d: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
-            }
-            out.println();
-        }
+        projects.printOn(new ConsoleProjectsPrinter(out));
     }
 
     // Distingue entre anadir proyecto o tarea
@@ -100,42 +89,45 @@ public final class TaskList {
 
     // Crea un proyecto vacio
     private void addProject(String name) {
-        tasks.put(name, new ArrayList<Task>());
+        projects.add(new ProjectName(name));
     }
 
     // Anade una tarea a un proyecto existente
     private void addTask(String project, String description) {
-        List<Task> projectTasks = tasks.get(project);
-        if (projectTasks == null) {
-            out.printf("Could not find a project with the name \"%s\".", project);
+        ProjectName name = new ProjectName(project);
+        if (!projects.contains(name)) {
+            out.printf("Could not find a project with the name \"%s\".", name);
             out.println();
             return;
         }
-        projectTasks.add(new Task(nextId(), description, false));
+        projects.addTask(name, new TaskDescription(description));
     }
 
     // Marca una tarea como hecha
     private void check(String idString) {
-        setDone(idString, true);
+        TaskId id = new TaskId(idString);
+        Optional<Task> task = projects.find(id);
+        if (task.isPresent()) {
+            task.get().check();
+        } else {
+            taskNotFound(id);
+        }
     }
 
     // Marca una tarea como pendiente
     private void uncheck(String idString) {
-        setDone(idString, false);
+        TaskId id = new TaskId(idString);
+        Optional<Task> task = projects.find(id);
+        if (task.isPresent()) {
+            task.get().uncheck();
+        } else {
+            taskNotFound(id);
+        }
     }
 
-    // Busca la tarea por ID y cambia su estado
-    private void setDone(String idString, boolean done) {
-        int id = Integer.parseInt(idString);
-        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
-            for (Task task : project.getValue()) {
-                if (task.getId() == id) {
-                    task.setDone(done);
-                    return;
-                }
-            }
-        }
-        out.printf("Could not find a task with an ID of %d.", id);
+    // Avisa de que no existe una tarea con ese ID
+    private void taskNotFound(TaskId id) {
+        out.printf("Could not find a task with an ID of %s.", id);
         out.println();
     }
 
@@ -154,10 +146,5 @@ public final class TaskList {
     private void error(String command) {
         out.printf("I don't know what the command \"%s\" is.", command);
         out.println();
-    }
-
-    // Devuelve el siguiente ID
-    private long nextId() {
-        return ++lastId;
     }
 }
