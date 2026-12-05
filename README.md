@@ -66,6 +66,26 @@ Se ejecutan con:
 mvn test
 ```
 
+### Comprobacion final
+
+Las 23 pruebas pasan en verde
+
+`ApplicationTest` (16 pruebas)
+
+![Pruebas de ApplicationTest](img/14-test-application.png)
+
+`TaskTest` (3 pruebas)
+
+![Pruebas de TaskTest](img/15-test-task.png)
+
+`TaskIdTest` (3 pruebas)
+
+![Pruebas de TaskIdTest](img/16-test-taskid.png)
+
+`ProjectsTest` (1 prueba)
+
+![Pruebas de ProjectsTest](img/17-test-projects.png)
+
 ## Proceso paso a paso
 
 Primero hice las pruebas de sistema, despues la refactorizacion y por ultimo las funcionalidades, cada una en su commit junto con sus pruebas
