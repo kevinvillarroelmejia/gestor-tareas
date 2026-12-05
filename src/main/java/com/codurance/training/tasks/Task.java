@@ -1,9 +1,12 @@
 package com.codurance.training.tasks;
 
+import java.util.Objects;
+
 public final class Task {
     private final TaskId id;
     private final TaskDescription description;
     private boolean done;
+    private Deadline deadline;
 
     // Crea una tarea pendiente
     public Task(TaskId id, TaskDescription description) {
@@ -26,8 +29,13 @@ public final class Task {
         done = false;
     }
 
+    // Asigna una fecha limite a la tarea
+    public void assign(Deadline newDeadline) {
+        deadline = newDeadline;
+    }
+
     // Devuelve una copia de los datos para mostrarlos
     public TaskRecord toRecord() {
-        return new TaskRecord(id.toString(), description.toString(), done);
+        return new TaskRecord(id.toString(), description.toString(), done, Objects.toString(deadline, ""));
     }
 }

@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.util.Optional;
+import java.time.format.DateTimeParseException;
 
 public final class TaskList {
     private static final String QUIT = "quit";
@@ -60,6 +61,9 @@ public final class TaskList {
                 break;
             case "uncheck":
                 uncheck(commandRest[1]);
+                break;
+            case "deadline":
+                deadline(commandRest[1]);
                 break;
             case "help":
                 help();
@@ -124,6 +128,27 @@ public final class TaskList {
             taskNotFound(id);
         }
     }
+    // Asigna una fecha limite a una tarea
+    private void deadline(String commandLine) {
+        String[] idDate = commandLine.split(" ", 2);
+        TaskId id = new TaskId(idDate[0]);
+        Optional<Task> task = projects.find(id);
+        if (task.isPresent()) {
+            assignDeadline(task.get(), idDate[1]);
+        } else {
+            taskNotFound(id);
+        }
+    }
+
+    // Asigna la fecha o avisa si el formato no es valido
+    private void assignDeadline(Task task, String date) {
+        try {
+            task.assign(new Deadline(date));
+        } catch (DateTimeParseException e) {
+            out.printf("Invalid date \"%s\". Use the format yyyy-MM-dd.", date);
+            out.println();
+        }
+    }
 
     // Avisa de que no existe una tarea con ese ID
     private void taskNotFound(TaskId id) {
@@ -139,6 +164,7 @@ public final class TaskList {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <yyyy-MM-dd>");
         out.println();
     }
 

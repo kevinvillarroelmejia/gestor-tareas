@@ -25,6 +25,7 @@ public final class ApplicationTest {
                 "  add task <project name> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  deadline <task ID> <yyyy-MM-dd>",
                 "") + PROMPT));
     }
 
@@ -85,6 +86,25 @@ public final class ApplicationTest {
         String salida = ejecutar("bailar");
 
         assertThat(salida, is(PROMPT + lineas("I don't know what the command \"bailar\" is.") + PROMPT));
+    }
+    // Comprueba que deadline avisa si la fecha no es valida
+    @Test
+    public void avisaSiLaFechaNoEsValida() {
+        String salida = ejecutar(
+                "add project training",
+                "add task training SOLID",
+                "deadline 1 manana");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT
+                + lineas("Invalid date \"manana\". Use the format yyyy-MM-dd.") + PROMPT));
+    }
+
+    // Comprueba que deadline avisa si la tarea no existe
+    @Test
+    public void deadlineAvisaSiLaTareaNoExiste() {
+        String salida = ejecutar("deadline 9 2026-12-31");
+
+        assertThat(salida, is(PROMPT + lineas("Could not find a task with an ID of 9.") + PROMPT));
     }
 
     // Ejecuta la aplicacion con los comandos dados y devuelve lo que imprime

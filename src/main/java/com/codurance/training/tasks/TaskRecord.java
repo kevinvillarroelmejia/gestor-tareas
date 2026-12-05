@@ -4,12 +4,14 @@ public final class TaskRecord {
     private final String id;
     private final String description;
     private final boolean done;
+    private final String deadline;
 
     // Crea un registro con los datos de una tarea
-    public TaskRecord(String id, String description, boolean done) {
+    public TaskRecord(String id, String description, boolean done, String deadline) {
         this.id = id;
         this.description = description;
         this.done = done;
+        this.deadline = deadline;
     }
 
     // Devuelve el ID
@@ -25,5 +27,10 @@ public final class TaskRecord {
     // Indica si esta hecha
     public boolean done() {
         return done;
+    }
+
+    // Devuelve la fecha limite o texto vacio
+    public String deadline() {
+        return deadline;
     }
 }
