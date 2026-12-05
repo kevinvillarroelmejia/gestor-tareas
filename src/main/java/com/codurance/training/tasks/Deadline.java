@@ -10,6 +10,11 @@ public final class Deadline {
         this.date = LocalDate.parse(text);
     }
 
+    // Indica si la fecha limite cae en ese dia
+    public boolean isOn(LocalDate day) {
+        return date.equals(day);
+    }
+
     // Texto de la fecha para mostrarla
     @Override
     public String toString() {

@@ -1,5 +1,6 @@
 package com.codurance.training.tasks;
 
+import java.time.LocalDate;
 import java.util.Objects;
 
 public final class Task {
@@ -32,6 +33,10 @@ public final class Task {
     // Asigna una fecha limite a la tarea
     public void assign(Deadline newDeadline) {
         deadline = newDeadline;
+    }
+    // Indica si esta pendiente y vence ese dia
+    public boolean isPendingOn(LocalDate day) {
+        return !done && deadline != null && deadline.isOn(day);
     }
 
     // Devuelve una copia de los datos para mostrarlos

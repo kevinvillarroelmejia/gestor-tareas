@@ -5,6 +5,7 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
 import org.junit.Test;
+import java.time.LocalDate;
 
 import static java.lang.System.lineSeparator;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -21,6 +22,7 @@ public final class ApplicationTest {
         assertThat(salida, is(PROMPT + lineas(
                 "Commands:",
                 "  show",
+                "  today",
                 "  add project <project name>",
                 "  add task <project name> <task description>",
                 "  check <task ID>",
@@ -106,7 +108,28 @@ public final class ApplicationTest {
 
         assertThat(salida, is(PROMPT + lineas("Could not find a task with an ID of 9.") + PROMPT));
     }
+    // Comprueba que today solo muestra las tareas pendientes que vencen hoy
+    @Test
+    public void todayMuestraLasPendientesDeHoy() {
+        String hoy = LocalDate.now().toString();
+        String manana = LocalDate.now().plusDays(1).toString();
 
+        String salida = ejecutar(
+                "add project training",
+                "add task training SOLID",
+                "add task training TDD",
+                "add task training DDD",
+                "deadline 1 " + hoy,
+                "deadline 2 " + manana,
+                "deadline 3 " + hoy,
+                "check 3",
+                "today");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + lineas(
+                "training",
+                "    [ ] 1: SOLID",
+                "") + PROMPT));
+    }
     // Ejecuta la aplicacion con los comandos dados y devuelve lo que imprime
     private String ejecutar(String... comandos) {
         String entrada = lineas(comandos) + lineas("quit");

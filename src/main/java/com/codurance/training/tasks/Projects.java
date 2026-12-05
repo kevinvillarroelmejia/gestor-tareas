@@ -1,10 +1,12 @@
 package com.codurance.training.tasks;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public final class Projects {
     private final Map<ProjectName, List<Task>> projects = new LinkedHashMap<>();
@@ -36,12 +38,29 @@ public final class Projects {
     // Envia todos los proyectos y tareas al impresor
     public void printOn(ProjectsPrinter printer) {
         for (Map.Entry<ProjectName, List<Task>> project : projects.entrySet()) {
-            printer.startProject(project.getKey());
-            for (Task task : project.getValue()) {
-                printer.task(task.toRecord());
-            }
-            printer.endProject();
+            print(project.getKey(), project.getValue(), printer);
         }
+    }
+
+    // Envia al impresor las tareas pendientes que vencen ese dia
+    public void printPendingOn(LocalDate day, ProjectsPrinter printer) {
+        for (Map.Entry<ProjectName, List<Task>> project : projects.entrySet()) {
+            List<Task> due = project.getValue().stream()
+                    .filter(task -> task.isPendingOn(day))
+                    .collect(Collectors.toList());
+            if (!due.isEmpty()) {
+                print(project.getKey(), due, printer);
+            }
+        }
+    }
+
+    // Envia al impresor un proyecto con las tareas indicadas
+    private void print(ProjectName name, List<Task> tasks, ProjectsPrinter printer) {
+        printer.startProject(name);
+        for (Task task : tasks) {
+            printer.task(task.toRecord());
+        }
+        printer.endProject();
     }
 
     // Genera el siguiente ID secuencial
