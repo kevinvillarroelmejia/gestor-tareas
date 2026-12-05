@@ -10,6 +10,7 @@ import java.time.LocalDate;
 
 public final class TaskList {
     private static final String QUIT = "quit";
+    private static final String ID_PREFIX = "id:";
 
     private final Projects projects = new Projects();
     private final BufferedReader in;
@@ -42,7 +43,11 @@ public final class TaskList {
             if (command.equals(QUIT)) {
                 break;
             }
-            execute(command);
+            try {
+                execute(command);
+            } catch (IllegalArgumentException e) {
+                out.println(e.getMessage());
+            }
         }
     }
 
@@ -114,7 +119,23 @@ public final class TaskList {
             out.println();
             return;
         }
-        projects.addTask(name, new TaskDescription(description));
+        if (description.startsWith(ID_PREFIX)) {
+            addTaskWithId(name, description.substring(ID_PREFIX.length()));
+        } else {
+            projects.addTask(name, new TaskDescription(description));
+        }
+    }
+
+    // Anade una tarea con un ID elegido por el usuario
+    private void addTaskWithId(ProjectName name, String commandLine) {
+        String[] idDescription = commandLine.split(" ", 2);
+        TaskId id = new TaskId(idDescription[0]);
+        if (projects.find(id).isPresent()) {
+            out.printf("There is already a task with the ID \"%s\".", id);
+            out.println();
+            return;
+        }
+        projects.addTask(name, id, new TaskDescription(idDescription[1]));
     }
 
     // Marca una tarea como hecha
@@ -172,7 +193,7 @@ public final class TaskList {
         out.println("  show");
         out.println("  today");
         out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
+        out.println("  add task <project name> [id:<ID>] <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <yyyy-MM-dd>");

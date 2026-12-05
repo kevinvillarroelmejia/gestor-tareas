@@ -22,9 +22,14 @@ public final class Projects {
         return projects.containsKey(name);
     }
 
-    // Anade una tarea nueva a un proyecto existente
+    // Anade una tarea con ID automatico - sobrecargaa
     public void addTask(ProjectName name, TaskDescription description) {
-        projects.get(name).add(new Task(nextId(), description));
+        addTask(name, nextId(), description);
+    }
+
+    // Anade una tarea con el ID indicado
+    public void addTask(ProjectName name, TaskId id, TaskDescription description) {
+        projects.get(name).add(new Task(id, description));
     }
 
     // Busca una tarea por su ID
@@ -63,8 +68,12 @@ public final class Projects {
         printer.endProject();
     }
 
-    // Genera el siguiente ID secuencial
+    // Genera el siguiente ID secuencial que no este usado
     private TaskId nextId() {
-        return new TaskId(String.valueOf(++lastId));
+        TaskId id = new TaskId(String.valueOf(++lastId));
+        while (find(id).isPresent()) {
+            id = new TaskId(String.valueOf(++lastId));
+        }
+        return id;
     }
 }

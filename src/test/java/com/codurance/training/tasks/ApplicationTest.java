@@ -24,7 +24,7 @@ public final class ApplicationTest {
                 "  show",
                 "  today",
                 "  add project <project name>",
-                "  add task <project name> <task description>",
+                "  add task <project name> [id:<ID>] <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <yyyy-MM-dd>",
@@ -130,6 +130,50 @@ public final class ApplicationTest {
                 "    [ ] 1: SOLID",
                 "") + PROMPT));
     }
+    // Comprueba que se puede crear y marcar una tarea con ID propio
+    @Test
+    public void permiteIdPersonalizado() {
+        String salida = ejecutar(
+                "add project training",
+                "add task training id:abc1 SOLID",
+                "check abc1",
+                "show");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + lineas(
+                "training",
+                "    [x] abc1: SOLID",
+                "") + PROMPT));
+    }
+
+    // Comprueba que se rechaza un ID con caracteres especiales
+    @Test
+    public void rechazaIdConCaracteresEspeciales() {
+        String salida = ejecutar(
+                "add project training",
+                "add task training id:a-1 SOLID");
+
+        assertThat(salida, is(PROMPT + PROMPT
+                + lineas("Invalid ID \"a-1\". Only letters and numbers are allowed.") + PROMPT));
+    }
+
+    // Comprueba que no se repiten ID y que el automatico salta los usados
+    @Test
+    public void noRepiteId() {
+        String salida = ejecutar(
+                "add project training",
+                "add task training id:1 SOLID",
+                "add task training id:1 TDD",
+                "add task training DDD",
+                "show");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT
+                + lineas("There is already a task with the ID \"1\".") + PROMPT + PROMPT + lineas(
+                "training",
+                "    [ ] 1: SOLID",
+                "    [ ] 2: DDD",
+                "") + PROMPT));
+    }
+
     // Ejecuta la aplicacion con los comandos dados y devuelve lo que imprime
     private String ejecutar(String... comandos) {
         String entrada = lineas(comandos) + lineas("quit");

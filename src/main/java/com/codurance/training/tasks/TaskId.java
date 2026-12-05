@@ -4,7 +4,11 @@ public final class TaskId {
     private final String value;
 
     // Crea un ID de tarea
+    // Crea un ID de tarea formado solo por letras y numeros
     public TaskId(String value) {
+        if (!value.matches("[A-Za-z0-9]+")) {
+            throw new IllegalArgumentException("Invalid ID \"" + value + "\". Only letters and numbers are allowed.");
+        }
         this.value = value;
     }
 
