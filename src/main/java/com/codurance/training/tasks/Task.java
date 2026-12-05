@@ -6,6 +6,7 @@ import java.util.Objects;
 public final class Task {
     private final TaskId id;
     private final TaskDescription description;
+    private final LocalDate created = LocalDate.now();
     private boolean done;
     private Deadline deadline;
 
@@ -41,6 +42,7 @@ public final class Task {
 
     // Devuelve una copia de los datos para mostrarlos
     public TaskRecord toRecord() {
-        return new TaskRecord(id.toString(), description.toString(), done, Objects.toString(deadline, ""));
+        return new TaskRecord(id.toString(), description.toString(), done,
+                Objects.toString(deadline, ""), created.toString());
     }
 }

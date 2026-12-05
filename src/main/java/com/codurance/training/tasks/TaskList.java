@@ -4,9 +4,9 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
-import java.util.Optional;
-import java.time.format.DateTimeParseException;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Optional;
 
 public final class TaskList {
     private static final String QUIT = "quit";
@@ -56,16 +56,15 @@ public final class TaskList {
         String[] commandRest = commandLine.split(" ", 2);
         String command = commandRest[0];
         switch (command) {
-            case "show":
-                show();
-                break;
-            case "add":
-                add(commandRest[1]);
+            case "view":
+                view(commandRest[1]);
                 break;
             case "today":
                 today();
                 break;
-
+            case "add":
+                add(commandRest[1]);
+                break;
             case "check":
                 check(commandRest[1]);
                 break;
@@ -75,7 +74,6 @@ public final class TaskList {
             case "deadline":
                 deadline(commandRest[1]);
                 break;
-
             case "delete":
                 delete(commandRest[1]);
                 break;
@@ -88,9 +86,22 @@ public final class TaskList {
         }
     }
 
-    // Muestra los proyectos con sus tareas
-    private void show() {
-        projects.printOn(new ConsoleProjectsPrinter(out));
+    // Elige la vista segun el criterio pedido
+    private void view(String criteria) {
+        switch (criteria) {
+            case "by date":
+                new DateView(out).show(projects);
+                break;
+            case "by deadline":
+                new DeadlineView(out).show(projects);
+                break;
+            case "by project":
+                new ProjectView(out).show(projects);
+                break;
+            default:
+                error("view " + criteria);
+                break;
+        }
     }
 
     // Muestra las tareas pendientes que vencen hoy
@@ -163,6 +174,7 @@ public final class TaskList {
             taskNotFound(id);
         }
     }
+
     // Asigna una fecha limite a una tarea
     private void deadline(String commandLine) {
         String[] idDate = commandLine.split(" ", 2);
@@ -184,6 +196,7 @@ public final class TaskList {
             out.println();
         }
     }
+
     // Elimina la tarea con ese ID
     private void delete(String idString) {
         TaskId id = new TaskId(idString);
@@ -194,7 +207,6 @@ public final class TaskList {
         }
     }
 
-
     // Avisa de que no existe una tarea con ese ID
     private void taskNotFound(TaskId id) {
         out.printf("Could not find a task with an ID of %s.", id);
@@ -204,7 +216,9 @@ public final class TaskList {
     // Muestra la lista de comandos
     private void help() {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by date");
+        out.println("  view by deadline");
+        out.println("  view by project");
         out.println("  today");
         out.println("  add project <project name>");
         out.println("  add task <project name> [id:<ID>] <task description>");

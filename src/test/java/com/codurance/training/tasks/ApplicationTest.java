@@ -4,8 +4,8 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
-import org.junit.Test;
 import java.time.LocalDate;
+import org.junit.Test;
 
 import static java.lang.System.lineSeparator;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -21,7 +21,9 @@ public final class ApplicationTest {
 
         assertThat(salida, is(PROMPT + lineas(
                 "Commands:",
-                "  show",
+                "  view by date",
+                "  view by deadline",
+                "  view by project",
                 "  today",
                 "  add project <project name>",
                 "  add task <project name> [id:<ID>] <task description>",
@@ -32,14 +34,14 @@ public final class ApplicationTest {
                 "") + PROMPT));
     }
 
-    // Comprueba que show lista los proyectos y sus tareas con ID secuencial
+    // Comprueba que view by project lista los proyectos y sus tareas
     @Test
-    public void showListaProyectosYTareas() {
+    public void viewByProjectListaProyectosYTareas() {
         String salida = ejecutar(
                 "add project secrets",
                 "add task secrets Eat more donuts.",
                 "add task secrets Destroy all humans.",
-                "show");
+                "view by project");
 
         assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + lineas(
                 "secrets",
@@ -58,7 +60,7 @@ public final class ApplicationTest {
                 "check 1",
                 "check 2",
                 "uncheck 2",
-                "show");
+                "view by project");
 
         assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + lineas(
                 "training",
@@ -90,6 +92,7 @@ public final class ApplicationTest {
 
         assertThat(salida, is(PROMPT + lineas("I don't know what the command \"bailar\" is.") + PROMPT));
     }
+
     // Comprueba que deadline avisa si la fecha no es valida
     @Test
     public void avisaSiLaFechaNoEsValida() {
@@ -109,6 +112,7 @@ public final class ApplicationTest {
 
         assertThat(salida, is(PROMPT + lineas("Could not find a task with an ID of 9.") + PROMPT));
     }
+
     // Comprueba que today solo muestra las tareas pendientes que vencen hoy
     @Test
     public void todayMuestraLasPendientesDeHoy() {
@@ -131,6 +135,7 @@ public final class ApplicationTest {
                 "    [ ] 1: SOLID",
                 "") + PROMPT));
     }
+
     // Comprueba que se puede crear y marcar una tarea con ID propio
     @Test
     public void permiteIdPersonalizado() {
@@ -138,7 +143,7 @@ public final class ApplicationTest {
                 "add project training",
                 "add task training id:abc1 SOLID",
                 "check abc1",
-                "show");
+                "view by project");
 
         assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + lineas(
                 "training",
@@ -165,7 +170,7 @@ public final class ApplicationTest {
                 "add task training id:1 SOLID",
                 "add task training id:1 TDD",
                 "add task training DDD",
-                "show");
+                "view by project");
 
         assertThat(salida, is(PROMPT + PROMPT + PROMPT
                 + lineas("There is already a task with the ID \"1\".") + PROMPT + PROMPT + lineas(
@@ -174,6 +179,7 @@ public final class ApplicationTest {
                 "    [ ] 2: DDD",
                 "") + PROMPT));
     }
+
     // Comprueba que delete elimina la tarea
     @Test
     public void deleteEliminaLaTarea() {
@@ -182,7 +188,7 @@ public final class ApplicationTest {
                 "add task training SOLID",
                 "add task training TDD",
                 "delete 1",
-                "show");
+                "view by project");
 
         assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + lineas(
                 "training",
@@ -196,6 +202,44 @@ public final class ApplicationTest {
         String salida = ejecutar("delete 9");
 
         assertThat(salida, is(PROMPT + lineas("Could not find a task with an ID of 9.") + PROMPT));
+    }
+
+    // Comprueba que view by date agrupa por fecha de creacion
+    @Test
+    public void viewByDateAgrupaPorFechaDeCreacion() {
+        String salida = ejecutar(
+                "add project training",
+                "add task training SOLID",
+                "view by date");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT + lineas(
+                LocalDate.now().toString(),
+                "    [ ] 1: SOLID",
+                "") + PROMPT));
+    }
+
+    // Comprueba que view by deadline ordena por fecha limite
+    @Test
+    public void viewByDeadlineOrdenaPorFechaLimite() {
+        String salida = ejecutar(
+                "add project training",
+                "add task training SOLID",
+                "add task training TDD",
+                "add task training DDD",
+                "deadline 2 2026-12-31",
+                "deadline 3 2026-12-01",
+                "view by deadline");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + lineas(
+                "2026-12-01",
+                "    [ ] 3: DDD",
+                "",
+                "2026-12-31",
+                "    [ ] 2: TDD",
+                "",
+                "No deadline",
+                "    [ ] 1: SOLID",
+                "") + PROMPT));
     }
 
     // Ejecuta la aplicacion con los comandos dados y devuelve lo que imprime

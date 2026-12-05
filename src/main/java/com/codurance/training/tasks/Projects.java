@@ -2,11 +2,11 @@ package com.codurance.training.tasks;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 public final class Projects {
     private final Map<ProjectName, List<Task>> projects = new LinkedHashMap<>();
@@ -22,7 +22,7 @@ public final class Projects {
         return projects.containsKey(name);
     }
 
-    // Anade una tarea con ID automatico - sobrecargaa
+    // Anade una tarea con ID automatico
     public void addTask(ProjectName name, TaskDescription description) {
         addTask(name, nextId(), description);
     }
@@ -34,15 +34,27 @@ public final class Projects {
 
     // Busca una tarea por su ID
     public Optional<Task> find(TaskId id) {
-        return projects.values().stream()
-                .flatMap(List::stream)
-                .filter(task -> task.hasId(id))
-                .findFirst();
+        Optional<Task> found = Optional.empty();
+        for (List<Task> tasks : projects.values()) {
+            for (Task task : tasks) {
+                if (task.hasId(id)) {
+                    found = Optional.of(task);
+                }
+            }
+        }
+        return found;
     }
 
     // Elimina la tarea con ese ID
     public void delete(TaskId id) {
-        projects.values().forEach(tasks -> tasks.removeIf(task -> task.hasId(id)));
+        for (List<Task> tasks : projects.values()) {
+            Iterator<Task> iterator = tasks.iterator();
+            while (iterator.hasNext()) {
+                if (iterator.next().hasId(id)) {
+                    iterator.remove();
+                }
+            }
+        }
     }
 
     // Envia todos los proyectos y tareas al impresor
@@ -55,13 +67,22 @@ public final class Projects {
     // Envia al impresor las tareas pendientes que vencen ese dia
     public void printPendingOn(LocalDate day, ProjectsPrinter printer) {
         for (Map.Entry<ProjectName, List<Task>> project : projects.entrySet()) {
-            List<Task> due = project.getValue().stream()
-                    .filter(task -> task.isPendingOn(day))
-                    .collect(Collectors.toList());
+            List<Task> due = pendingOn(day, project.getValue());
             if (!due.isEmpty()) {
                 print(project.getKey(), due, printer);
             }
         }
+    }
+
+    // Filtra las tareas pendientes que vencen ese dia
+    private List<Task> pendingOn(LocalDate day, List<Task> tasks) {
+        List<Task> due = new ArrayList<>();
+        for (Task task : tasks) {
+            if (task.isPendingOn(day)) {
+                due.add(task);
+            }
+        }
+        return due;
     }
 
     // Envia al impresor un proyecto con las tareas indicadas
