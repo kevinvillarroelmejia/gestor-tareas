@@ -28,6 +28,7 @@ public final class ApplicationTest {
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  deadline <task ID> <yyyy-MM-dd>",
+                "  delete <task ID>",
                 "") + PROMPT));
     }
 
@@ -172,6 +173,29 @@ public final class ApplicationTest {
                 "    [ ] 1: SOLID",
                 "    [ ] 2: DDD",
                 "") + PROMPT));
+    }
+    // Comprueba que delete elimina la tarea
+    @Test
+    public void deleteEliminaLaTarea() {
+        String salida = ejecutar(
+                "add project training",
+                "add task training SOLID",
+                "add task training TDD",
+                "delete 1",
+                "show");
+
+        assertThat(salida, is(PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + lineas(
+                "training",
+                "    [ ] 2: TDD",
+                "") + PROMPT));
+    }
+
+    // Comprueba que delete avisa si la tarea no existe
+    @Test
+    public void deleteAvisaSiLaTareaNoExiste() {
+        String salida = ejecutar("delete 9");
+
+        assertThat(salida, is(PROMPT + lineas("Could not find a task with an ID of 9.") + PROMPT));
     }
 
     // Ejecuta la aplicacion con los comandos dados y devuelve lo que imprime

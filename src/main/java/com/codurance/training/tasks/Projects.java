@@ -40,6 +40,11 @@ public final class Projects {
                 .findFirst();
     }
 
+    // Elimina la tarea con ese ID
+    public void delete(TaskId id) {
+        projects.values().forEach(tasks -> tasks.removeIf(task -> task.hasId(id)));
+    }
+
     // Envia todos los proyectos y tareas al impresor
     public void printOn(ProjectsPrinter printer) {
         for (Map.Entry<ProjectName, List<Task>> project : projects.entrySet()) {

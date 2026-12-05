@@ -75,6 +75,10 @@ public final class TaskList {
             case "deadline":
                 deadline(commandRest[1]);
                 break;
+
+            case "delete":
+                delete(commandRest[1]);
+                break;
             case "help":
                 help();
                 break;
@@ -180,6 +184,16 @@ public final class TaskList {
             out.println();
         }
     }
+    // Elimina la tarea con ese ID
+    private void delete(String idString) {
+        TaskId id = new TaskId(idString);
+        if (projects.find(id).isPresent()) {
+            projects.delete(id);
+        } else {
+            taskNotFound(id);
+        }
+    }
+
 
     // Avisa de que no existe una tarea con ese ID
     private void taskNotFound(TaskId id) {
@@ -197,6 +211,7 @@ public final class TaskList {
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <yyyy-MM-dd>");
+        out.println("  delete <task ID>");
         out.println();
     }
 
